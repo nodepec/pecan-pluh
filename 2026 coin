@@ -1,0 +1,47 @@
+outside ring > Shouting 16, unlock fifaworldcup 2026 vector 115_by_74_yards!
+
+shouting 16 = 16 character key or iv?
+fifaworldcup2026 = 16 characters = Key = FIFAWORLDCUP2026
+115_by_74_yards! = 16 characters = IV = 115_BY_74_YARDS!
+
+inside header > 1250-127
+
+Windows-1250 encoding - 127
+
+inside bottom header > Ŕ Ä Ň = Windows-1250 encoding
+
+192 - 127 = 65 = A
+196 - 127 = 69 = E
+210 - 127 = 83 = S
+
+AES-128-CBC> 
+inside subtext > ae61e6cfa581fabb dab1d611522879a7 c742c27c385dcc9f 4f61bdcab7cb0cf8 63e6d40acef6de53 effbe69886c84eee 64f210809b3b6459 597d0d54b87899b5
+
+Take a look at ZWQ1ZjJiZGVjYmQ0YmQzNDlkMDk0MTJkMWZmNmE2ZmI=
+From Base64 = ed5f2bdecbd4bd349d09412d1ff6a6fb = DNS
+
+outside ring link> pecanplus.org
+pecanplus.org = dns record
+
+dns record> Imh0dHBzOi8vcHJhY3RpY2UucGVjYW5wbHVzLm9yZy8/cGFnZT1jaGFsbGVuZ2VzJmNoYWxsZW5nZT0iICsgTUQ1KERlY29kZWRSZXN1bHRPZihNakIwYUNCS2RXeDVJRVpwYm1Gcykp
+
+"https://practice.pecanplus.org/?page=challenges&challenge=" + MD5(DecodedResultOf(MjB0aCBKdWx5IEZpbmFs))
+
+MjB0aCBKdWx5IEZpbmFs = 20thJulyFinal = ab42993277a542e37c30e0dad00644fa
+
+https://practice.pecanplus.org/?page=challenges&challenge=ab42993277a542e37c30e0dad00644fa
+
+Image Metadata> 
+MD5(Key & IV & date)
+AU date format
+Remove spaces
+Replace challenge querystring
+
+To Hex>
+fifaworldcup2026 = 46494641574f524c4443555032303236
+115_by_74_yards! = 3131355f42595f37345f594152445321
+20/07/2026
+
+46494641574f524c44435550323032363131355f42595f37345f59415244532120/07/2026 to md5 = 179fea3b73f3a6addc196ee5811700c7
+
+https://practice.pecanplus.org/?page=challenges&challenge=179fea3b73f3a6addc196ee5811700c7
