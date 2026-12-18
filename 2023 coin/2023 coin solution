@@ -1,21 +1,65 @@
-VGJQTRSKY GJKYTP EXI JXGNSUTILI IQPD-2023 MEOG - the outside
+Step 1: The Morse code
 
-1037990 42488 - middle codes
+- .... .-. . . decodes to THREE. That's the number of rails for the rail fence cipher.
 
-- .... .-. . . = THREE in morse code
+Step 2: Rail fence cipher, 3 rails
 
-DDYASDTS TE YEEYIIEB EGE NE H E,NRHWS,TE R H EV LUUREAO THATK - cipher text 1
+Join the four lines of the middle text with a space between each line. Spaces and commas count as characters.
 
-URL = the symbols at the bottom
+DDYASDTS TE YEEYIIEB EGE NE H E,NRHWS,TE R H EV LUUREAO THATK
 
-if you use rail fence cipher on the cipher text 1 with the code THREE you get:
+Decrypting with 3 rails gives:
 
-divide by leagues under the sea, north west, they are the key = 20000 leagues under the sea movie
+DIVIDE BY LEAGUES UNDER THE SEA, NORTH WEST, THEY ARE THE KEY
 
-if you divide the middle codes by 20000 you get 51.8995 2.1244 which are long lat codes
+If you join the lines with no spaces, you get gibberish, so don't skip them.
 
-northwest of the location is government office GCHQ
+Step 3: The coordinates
 
-now plug that into a viginere cipher and you get the flag:
+20,000 Leagues Under the Sea gives you 20000. Divide the middle codes by it:
 
+1037990 / 20000 = 51.8995
+  42488 / 20000 =  2.1244
+
+"North west" tells you which hemispheres to use: 51.8995° N, 2.1244° W. That point is GCHQ in Cheltenham, UK, the building known as "the Doughnut". It sits right on the coordinates, not to the northwest of them as your notes say.
+
+"They are the key" means GCHQ is the key for the next step.
+
+Step 4: The symbols at the bottom
+
+The three symbols < ┌• └• are pigpen cipher for U R L. They tell you the final answer is a web address.
+
+Step 5: Vigenère cipher on the outer ring
+
+Decrypt the ring with the key GCHQ. The key moves forward only on letters, so spaces, hyphens and digits pass through unchanged:
+
+VGJQTRSKY GJKYTP EXI JXGNSUTILI IQPD-2023 MEOG
 PECANPLUS ECUSRI ORG CHALLENGES COIN-2023 GCHQ
+
+Read as a URL, that's pecanplus.ecusri.org/challenges/coin-2023/gchq.
+
+The final page is gone
+
+I tried to open that URL. It now redirects (HTTP 301) to the pecanplus.org home page, and so does the /challenges/coin-2023/ folder. Whatever the page used to show, such as a flag or a congratulations message, isn't online anymore. The decoded URL is the last answer you can check.
+
+Here's the Python for the two cipher steps:
+def rail_decrypt(ct, n):
+    pat, r, d = [], 0, 1
+    for _ in ct:
+        pat.append(r)
+        d = 1 if r == 0 else -1 if r == n - 1 else d
+        r += d
+    rails, pos = [], 0
+    for k in range(n):
+        c = pat.count(k); rails.append(list(ct[pos:pos + c])); pos += c
+    return "".join(rails[p].pop(0) for p in pat)
+
+print(rail_decrypt("DDYASDTS TE YEEYIIEB EGE NE H E,NRHWS,TE R H EV LUUREAO THATK", 3))
+
+ring, key, k, out = "VGJQTRSKY GJKYTP EXI JXGNSUTILI IQPD-2023 MEOG", "GCHQ", 0, ""
+for ch in ring:
+    if ch.isalpha():
+        out += chr((ord(ch) - ord(key[k % 4])) % 26 + 65); k += 1
+    else:
+        out += ch
+print(out)
