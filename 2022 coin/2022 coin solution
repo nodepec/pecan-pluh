@@ -1,9 +1,53 @@
-WMHD35RA3NIDSXTOHR3MTA0YUHCEALNP - the outside
+Step 1: The Templar cipher symbols
 
-the symbols mean TRY EVERY OTHER in templar cipher
+The two rows of chevron and triangle symbols in the middle of the back are Templar cipher. They decode to TRY EVERY OTHER. I took this from your notes. The picture is too small for me to check each symbol.
 
-using the clue you can get MD5 AND XOR MAY HELP, WH3R3 IS TH3 T0UC4N, H3R3 IS TH3 T0UC4N
+Step 2: The outer ring
 
-89F72F41AB9001F122B63E244BEDB0C7BFEA66 1DFC8241A36B955B01BBC2E3B08AD6017DFA
+Start at the W and read every other character, clockwise:
 
-flag = PECAN4WASGR8
+WMHD35RA3NIDSXTOHR3MTA0YUHCE4LNP
+Odd positions:  W H 3 R 3 I S T H 3 T 0 U C 4 N  →  WH3R3ISTH3T0UC4N
+Even positions: M D 5 A N D X O R M A Y H E L P  →  MD5ANDXORMAYHELP
+
+This gives two messages:
+
+"MD5 and XOR may help" tells you how to decrypt.
+"WH3R3 IS TH3 T0UC4N" is the key.
+
+Your notes say CEALNP, but the ring reads CE4LNP. The 4 is what makes UC4N.
+
+Step 3: Build the key
+
+Take the MD5 hash of the phrase with no spaces, as it appears on the ring. Use the raw 16 bytes:
+
+MD5("WH3R3ISTH3T0UC4N") = CB85462FCCB075994BC51E42278CD7E7
+Step 4: XOR the hex
+
+Put the top and bottom hex blocks together. That gives 74 hex characters, or 37 bytes. XOR them with the 16-byte key, repeating the key as needed:
+
+89F72F41AB9001F122B63E244BEDB0C7 ^ CB85462FCCB075994BC51E42278CD7E7 = "Bring this flag "
+BFEA661DFC8241A36B955B0166C2E3B0 ^ CB85462FCCB075994BC51E42278CD7E7 = "to 2024: PECAN4W"
+8AD6017DF4                       ^ CB85462FCC                       = "ASGR8"
+
+Plaintext: Bring this flag to 2024: PECAN4WASGR8
+Flag: PECAN4WASGR8
+
+Two typos in your notes
+
+Your bottom hex line differs from the coin in two places:
+
+	Your notes	Coin
+Middle row	01BBC2E3B08AD6	0166C2E3B08AD6
+Last row	017DFA	017DF4
+
+With your version, the output comes out as PEC\x9cN4WASGR6. The coin's values give the clean flag, so use those.
+
+"H3R3 IS TH3 T0UC4N" in your notes isn't part of the decryption. It looks like your answer to the riddle. The key is the "WH3R3…" phrase.
+
+Here's the Python that does the whole thing:
+import hashlib
+key = hashlib.md5(b"WH3R3ISTH3T0UC4N").digest()
+ct = bytes.fromhex("89F72F41AB9001F122B63E244BEDB0C7BFEA66"
+                   "1DFC8241A36B955B0166C2E3B08AD6017DF4")
+print(bytes(c ^ key[i % 16] for i, c in enumerate(ct)).decode())
