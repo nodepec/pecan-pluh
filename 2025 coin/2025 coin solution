@@ -1,1 +1,40 @@
-nuh uh
+Step 1: The outer ring (hex)
+The ring is hex-encoded ASCII:
+
+57686f20646f65736e2774206c6f76652052432063617273  →  Who doesn't love RC cars
+There’s no question mark on the ring. That matters in Step 4.
+
+Step 2: The Base64 in the middle
+anVzdCBnb3QgYSBUWFQsIHdlIG5lZWQgNCBSYWRpbyBDb250cm9sbGVkIGNhcnM=
+→  just got a TXT, we need 4 Radio Controlled cars
+“TXT” means a DNS TXT record.
+“4 Radio Controlled cars” means RC + 4 = RC4, the stream cipher.
+Step 3: The symbols, then DNS
+Your notes say the glyphs above and below the text mean “try DNS”. I took that from your notes and didn’t decode each glyph.
+
+Looking up the TXT records for pecanplus.org turns up a record labelled 2025coin:
+
+2025coin: T3S32ni9W5h+tw0p5+NVvYBhEW/nrl2nLCbVeem3HQCRJeU0Ek/ojGxqp6kvktH6Ph5A+CnmSVsy7uUNoniBovnGNfawHrJ16V+PAtymjaMf0MFYEcGvzM9tA/rmszu4EEnHx4NQjkvuWYt5RtV7qQLSTz9LllZjoSemSkYjEp0ukcHzmylRNKqu0S7m3m5ClHuH8U/o+XPlJYOkiR4vuQ0=
+You can check it yourself:
+
+nslookup -type=TXT pecanplus.org 8.8.8.8
+Step 4: RC4 decrypt
+Base64-decode the record, then decrypt it with RC4. The key is the outer ring text exactly as written: Who doesn't love RC cars, with no question mark. The result is:
+
+Congratulations, you found the flag! Visit https://practice.pecanplus.org/?page=challenges&challenge=coin-2025 and enter the password: 2025-ChallengeCoin-RC-Wins
+
+Here’s the Python for the whole thing:
+
+import base64
+def rc4(key, data):
+    S, j = list(range(256)), 0
+    for i in range(256):
+        j = (j + S[i] + key[i % len(key)]) % 256; S[i], S[j] = S[j], S[i]
+    i = j = 0; out = bytearray()
+    for b in data:
+        i = (i + 1) % 256; j = (j + S[i]) % 256; S[i], S[j] = S[j], S[i]
+        out.append(b ^ S[(S[i] + S[j]) % 256])
+    return bytes(out)
+
+ct = base64.b64decode("T3S32ni9W5h+tw0p5+NVvYBhEW/nrl2nLCbVeem3HQCRJeU0Ek/ojGxqp6kvktH6Ph5A+CnmSVsy7uUNoniBovnGNfawHrJ16V+PAtymjaMf0MFYEcGvzM9tA/rmszu4EEnHx4NQjkvuWYt5RtV7qQLSTz9LllZjoSemSkYjEp0ukcHzmylRNKqu0S7m3m5ClHuH8U/o+XPlJYOkiR4vuQ0=")
+print(rc4(b"Who doesn't love RC cars", ct).decode())
