@@ -1,16 +1,41 @@
-059035342x = ISBN-10 for "Harry potter and the sorcerers stone"
+Step 1: The ISBN
 
-iv 13 6 = the literal 4th page 13th line down and 6th word accross which is publication - you have to guess which version of the book it is lol
+059035342x is a valid ISBN-10. I checked the check digit, and it comes out to X. It belongs to the Scholastic US edition of Harry Potter and the Sorcerer's Stone. So the ISBN answers your "guess which version" question: it points to that exact edition.
 
-stickmen = semaphores for isbn
+The four stickmen are flag semaphore. Your notes say they spell ISBN, which tells you what the number is. I took that from your notes and didn't check each figure.
 
-cipher text is decoded with https://www.dcode.fr/transposition-cipher
+Step 2: The key word
 
-make sure there are no spaces VGbzB2i9WcgN3IGIulScAdk9XavKIvVmc0=0xmTrBONCYvFWGdutma=UvB2du9y53eUlwGdwU3cu
+iv 13 6 means page iv (the copyright page), line 13, word 6. That word is PUBLICATION, probably from the "No part of this publication may be reproduced…" notice. I can't open that page, but the key decrypts the text perfectly, which confirms it.
 
-enable "Keep Spaces, Punctuation and other characters" hit decrypt and get the base64 string
+Step 3: The transposition
+
+Remove all spaces, including the one in vFW Gdutma=. That leaves 76 characters:
+
+VGbzB2i9WcgN3IGIulScAdk9XavKIvVmc0=0xmTrBONCYvFWGdutma=UvB2du9y53eUlwGdwU3cu
+
+The coin uses a plain columnar transposition with key PUBLICATION. Write the text into 11 columns, then read the columns in alphabetical order of the key letters. The key has two I's, and their columns are read left to right, one whole column after the other.
+
+That's why dcode's ordinary transposition-cipher tool works. A real Myszkowski decrypt reads the two I columns together, row by row. I tried it, and it scrambles 12 characters (UG90dGVykGNvdWx9…), which Base64 turns into garbage. That's probably the joke: Potter "could not pronounce Myszkowski", so he used the normal version.
+
+The output is:
 
 UG90dGVyIGNvdWxkIG5vdCBwcm9ub3VuY2UgTXlzemtvd3NraSBUcmFuc3Bvc2l0aW9uIOKAiw==
+Step 4: Base64
 
-decode that with cyber chef i guess if your not weird which gives the full flag including the spaces:
-Potter could not pronounce Myszkowski Transposition •
+Decoding that gives the flag:
+
+Potter could not pronounce Myszkowski Transposition 
+
+It ends with an ordinary space and then a zero-width space (U+200B, bytes E2 80 8B). The "•" in your notes is that invisible character. If you're typing the flag in, copy it straight from the decoded output so you keep both.
+
+Here's the Python for the whole thing:
+import base64
+ct = "VGbzB2i9WcgN3IGIulScAdk9XavKIvVmc0=0xmTrBONCYvFWGdutma=UvB2du9y53eUlwGdwU3cu"
+key = "PUBLICATION"; n, L = len(key), len(ct); rows = -(-L // n)
+cols, pos = {}, 0
+for c in sorted(range(n), key=lambda i: (key[i], i)):
+    h = rows if c < L % n else rows - 1
+    cols[c] = ct[pos:pos + h]; pos += h
+b64 = "".join(cols[c][r] for r in range(rows) for c in range(n) if r < len(cols[c]))
+print(repr(base64.b64decode(b64).decode()))
